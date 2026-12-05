@@ -872,8 +872,9 @@ function parseClosed(text){
     const a=pd(r[di]);if(!a)return;
     let b=ei>=0?pd(r[ei]):null;if(!b||b<a)b=a;
     const note=ni>=0?(r[ni]||'').trim():'',place=pi>=0?(r[pi]||'').trim():'';
+    const kk=x=>x.getFullYear()+'-'+z(x.getMonth()+1)+'-'+z(x.getDate()),ka=kk(a),kb=kk(b);
     for(let d=new Date(a),n=0;d<=b&&n<400;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1),n++)
-      out.push({d:d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()),note:note,place:place});
+      out.push({d:kk(d),a:ka,b:kb,note:note,place:place});
   });
   return out;
 }
@@ -979,9 +980,14 @@ function openOrder(step){
       }
       cal.append(grid);
       cal.append(h('p',{class:'hint',style:'margin:6px 0 0'},form.date?'已選：'+dateText():(days.length?'可選日期：每週'+[...days].sort((a,b)=>a-b).map(d=>WD[d]).join('、')+(lead>1?'（須提前 '+lead+' 天下單）':''):'請點選日期')));
-      const ms=calM.getFullYear()+'-'+z2(calM.getMonth()+1)+'-',seen=[];
+      const ms=calM.getFullYear()+'-'+z2(calM.getMonth()+1)+'-',rg={};
       for(let d=1;d<=n;d++){const k=ms+z2(d),dt=new Date(calM.getFullYear(),calM.getMonth(),d);
-        if(okRule(dt)&&closedOn(k).length){const nt=closedOn(k).map(x=>x.note).filter(Boolean)[0];seen.push((calM.getMonth()+1)+'/'+d+(nt?'（'+nt+'）':''));}}
+        if(okRule(dt))closedOn(k).forEach(x=>{rg[x.a+'|'+x.b+'|'+x.note]=x;});}
+      const nextK=k=>{const t=new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8)+1);return t.getFullYear()+'-'+z2(t.getMonth()+1)+'-'+z2(t.getDate());};
+      const md=k=>(+k.slice(5,7))+'/'+(+k.slice(8));
+      const mg=[];Object.values(rg).sort((p,q)=>p.a<q.a?-1:p.a>q.a?1:0).forEach(x=>{const l=mg[mg.length-1];
+        if(l&&l.note===x.note&&nextK(l.b)===x.a)l.b=x.b;else mg.push({a:x.a,b:x.b,note:x.note});});
+      const seen=mg.map(x=>(x.a===x.b?md(x.a):md(x.a)+'～'+md(x.b))+(x.note?'（'+x.note+'）':''));
       if(seen.length)cal.append(h('p',{class:'hint',style:'margin:6px 0 0;color:var(--warn)'},'休假日：'+seen.join('、')));
       dateBox.append(cal);
     };
