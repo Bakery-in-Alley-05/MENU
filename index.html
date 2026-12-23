@@ -277,7 +277,7 @@ const root = document.getElementById('root');
 let admin=false, manage=false, dirty=false, saving=false, msg='', tab='all', delArm='', catArm='', focusId='';
 let artifact=null, assets=null;
 
-function titleSpans(){const f=document.createDocumentFragment();f.append(h('span',{class:'t1'},S.shop),h('span',{class:'t2'},S.line1,h('br'),S.line2));return f;}
+function titleSpans(){const f=document.createDocumentFragment();f.append(h('span',{class:'t1'},S.shop+'😃'),h('span',{class:'t2'},S.line1,h('br'),S.line2+'😃'));return f;}
 function lineCounts(el){
   const t=el.firstChild;if(!t||t.nodeType!==3)return null;
   const r=document.createRange(),lines=[];let top=null;
